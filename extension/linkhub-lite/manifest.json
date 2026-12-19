@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "LinkHub Lite - 书签与效率面板",
+  "version": "0.1.0",
+  "description": "常用网站、书签、稍后读、剪贴板历史四合一的新标签页面板",
+  "permissions": [
+    "storage",
+    "bookmarks",
+    "sessions",
+    "clipboardRead",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content-clipboard.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab/index.html"
+  },
+  "action": {
+    "default_icon": {
+      "16": "assets/icon16.svg",
+      "32": "assets/icon.svg",
+      "48": "assets/icon.svg",
+      "128": "assets/icon.svg"
+    },
+    "default_title": "LinkHub Lite"
+  },
+  "icons": {
+    "16": "assets/icon16.svg",
+    "32": "assets/icon.svg",
+    "48": "assets/icon.svg",
+    "128": "assets/icon.svg"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https: http:;"
+  }
+}

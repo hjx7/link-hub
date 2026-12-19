@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkHub</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 左侧菜单 -->
+    <aside class="sidebar" id="mainSidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <div class="logo-icon">🔗</div>
+          <span class="logo-text">LinkHub</span>
+        </div>
+        <div class="sidebar-clock" id="sidebarClock">--:--</div>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-item active" data-page="sites">
+          <span class="nav-icon">🌐</span>
+          <span class="nav-text">常用网站</span>
+        </button>
+        <button class="nav-item" data-page="bookmarks">
+          <span class="nav-icon">📁</span>
+          <span class="nav-text">我的书签</span>
+        </button>
+        <button class="nav-item" data-page="todo">
+          <span class="nav-icon">⏰</span>
+          <span class="nav-text">稍后读</span>
+        </button>
+        <button class="nav-item" data-page="clipboard">
+          <span class="nav-icon">📋</span>
+          <span class="nav-text">剪贴板</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle" id="themeToggle" title="切换深色模式">
+          <span class="theme-icon" id="themeIcon">🌙</span>
+          <span class="theme-text" id="themeText">深色模式</span>
+        </button>
+      </div>
+    </aside>
+    
+    <!-- 主内容区 -->
+    <main class="main-content">
+      <!-- 常用网站页 -->
+      <div class="page active" id="page-sites">
+        <!-- 聚合搜索框 -->
+        <div class="search-bar">
+          <span class="search-bar-icon">🔍</span>
+          <input type="text" id="globalSearch" class="search-bar-input" placeholder="搜索：回车百度，/g Google，/zh 知乎，/gh GitHub，/b 必应...">
+        </div>
+
+        <!-- 最近关闭的标签页 -->
+        <div class="recent-section">
+          <div class="recent-header">
+            <span class="recent-title">🕐 最近关闭</span>
+            <button class="recent-refresh" id="recentRefresh" title="刷新">🔄</button>
+          </div>
+          <div class="recent-list" id="recentList"></div>
+        </div>
+
+        <div class="quick-grid" id="sitesGrid"></div>
+      </div>
+      
+      <!-- 我的书签页 -->
+      <div class="page" id="page-bookmarks">
+        <!-- 顶部工具栏区域 -->
+        <div class="bookmark-toolbar">
+          <div class="toolbar-search">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="搜索书签..." id="bookmarkFilter">
+          </div>
+          <div class="toolbar-actions">
+            <button class="btn btn-icon" data-action="export-bookmarks" title="导出书签">📤</button>
+            <button class="btn btn-icon" data-action="import-bookmarks" title="导入书签">📥</button>
+            <input type="file" id="importFileInput" accept=".json" style="display:none">
+          </div>
+        </div>
+        
+        <!-- 主体内容区域 -->
+        <div class="bookmark-layout">
+          <!-- 左侧文件夹树面板 -->
+          <div class="bookmark-tree-panel" id="bookmarkTreePanel">
+            <div class="tree-panel-content" id="bookmarkTree"></div>
+          </div>
+          <div class="bookmark-splitter" id="bookmarkSplitter"></div>
+          <!-- 右侧书签内容面板 -->
+          <div class="bookmark-content-panel" id="bookmarkContentPanel">
+            <div class="content-panel-header" id="contentPanelHeader">
+              <span class="content-panel-title">📚 书签栏</span>
+              <div class="content-panel-actions">
+                <button class="btn btn-primary btn-sm" data-action="open-add">➕ 添加书签</button>
+                <button class="btn btn-primary btn-sm" data-action="open-add-folder">📁 添加文件夹</button>
+              </div>
+            </div>
+            <div class="content-panel-content" id="bookmarkContent"></div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 待办页 -->
+      <div class="page" id="page-todo">
+        <div class="todo-container">
+          <!-- 顶部统计栏 -->
+          <div class="todo-header">
+            <div class="todo-stats">
+              <span class="todo-stats-text" id="todoStats">今日 0/0</span>
+            </div>
+          </div>
+          <!-- 输入框 -->
+          <div class="todo-input-row">
+            <input type="text" class="todo-input" id="todoInput" placeholder="添加待办，回车确认...">
+            <select class="todo-priority-select" id="todoPrioritySelect">
+              <option value="normal">普通</option>
+              <option value="high">紧急</option>
+              <option value="low">不急</option>
+            </select>
+          </div>
+          <!-- 分组 Tab -->
+          <div class="todo-groups" id="todoGroups">
+            <button class="todo-group-tab active" data-action="select-todo-group" data-group="all">全部</button>
+            <button class="todo-group-add" data-action="add-todo-group" title="添加分组">+</button>
+          </div>
+          <!-- 左右双栏布局 -->
+          <div class="todo-columns">
+            <div class="todo-column todo-column-undone">
+              <div class="todo-column-header">📋 待办</div>
+              <div class="todo-list" id="todoList"></div>
+            </div>
+            <div class="todo-column todo-column-done">
+              <div class="todo-column-header">✅ 已完成</div>
+              <div class="todo-done-list" id="todoDoneList"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 剪贴板历史页 -->
+      <div class="page" id="page-clipboard">
+        <div class="clip-container">
+          <div class="clip-header">
+            <div class="clip-search-box">
+              <span class="clip-search-icon">🔍</span>
+              <input type="text" class="clip-search-input" id="clipSearch" placeholder="搜索剪贴板历史...">
+            </div>
+            <button class="btn btn-danger btn-sm" data-action="clear-clipboard">🗑️ 清空</button>
+          </div>
+          <div class="clip-list" id="clipList"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  
+  <!-- 添加/编辑书签弹窗 -->
+  <div class="modal" id="bookmarkModal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="bmModalTitle">添加书签</span>
+        <button class="close-btn" data-action="close-modal">×</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="bmId">
+        <input type="hidden" id="bmParentId">
+        <div class="form-group">
+          <label>标题</label>
+          <input type="text" id="bmTitle" placeholder="书签名称">
+        </div>
+        <div class="form-group">
+          <label>网址</label>
+          <input type="url" id="bmUrl" placeholder="https://example.com">
+        </div>
+        <div class="form-group">
+          <label>所属文件夹</label>
+          <div class="tree-select" id="treeSelectContainer">
+            <div class="tree-select-input" id="treeSelectInput">
+              <span class="tree-select-text">书签栏</span>
+              <span class="tree-select-arrow">▼</span>
+            </div>
+            <div class="tree-select-dropdown" id="treeSelectDropdown">
+              <div class="tree-select-options" id="treeSelectOptions"></div>
+            </div>
+          </div>
+          <input type="hidden" id="bmCategory" value="1">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" data-action="save-bookmark">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认删除弹窗 -->
+  <div class="modal" id="confirmModal" style="display: none;">
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <span>确认删除</span>
+        <button class="close-btn" data-action="close-confirm">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">确定要删除这个书签吗？</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-action="close-confirm">取消</button>
+        <button class="btn btn-danger" data-action="confirm-delete">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入选择弹窗 -->
+  <div class="modal" id="importModal" style="display: none;">
+    <div class="modal-content modal-small">
+      <div class="modal-header">
+        <span>导入书签</span>
+        <button class="close-btn" data-action="close-import">×</button>
+      </div>
+      <div class="modal-body">
+        <p>请选择导入方式：</p>
+        <div class="import-options">
+          <button class="btn btn-secondary" data-action="import-merge">🔗 与现有书签合并</button>
+          <button class="btn btn-danger" data-action="import-replace">🔄 覆盖现有书签</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 快捷命令面板 -->
+  <div class="command-palette-overlay" id="commandPalette" style="display:none;">
+    <div class="command-palette">
+      <div class="command-input-wrapper">
+        <span class="command-input-icon">⌘</span>
+        <input type="text" id="commandInput" placeholder="输入命令或关键词..." autocomplete="off">
+        <span class="command-input-hint">ESC 关闭</span>
+      </div>
+      <div class="command-list" id="commandList"></div>
+    </div>
+  </div>
+
+  <!-- 添加/编辑待办分组弹窗 -->
+  <div class="modal" id="todoGroupModal" style="display: none;">
+    <div class="server-modal-content" style="width:360px;">
+      <div class="server-modal-header">
+        <span id="todoGroupModalTitle">添加分组</span>
+        <button class="close-btn" data-action="close-todo-group-modal">×</button>
+      </div>
+      <div class="server-modal-body">
+        <div class="srv-field srv-field-last">
+          <label class="srv-label">名称：</label>
+          <input type="text" id="todoGroupNameInput" class="srv-input" placeholder="输入分组名称">
+        </div>
+      </div>
+      <div class="server-modal-footer">
+        <button class="btn btn-secondary" data-action="close-todo-group-modal">取消</button>
+        <button class="btn btn-primary" data-action="save-todo-group">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 编辑待办弹窗 -->
+  <div class="modal" id="todoEditModal" style="display: none;">
+    <div class="server-modal-content" style="width:440px;">
+      <div class="server-modal-header">
+        <span>编辑待办</span>
+        <button class="close-btn" data-action="close-todo-edit-modal">×</button>
+      </div>
+      <div class="server-modal-body">
+        <input type="hidden" id="todoEditId">
+        <div class="srv-field">
+          <label class="srv-label">标题：</label>
+          <input type="text" id="todoEditTitle" class="srv-input" placeholder="待办内容">
+        </div>
+        <div class="srv-field">
+          <label class="srv-label">优先级：</label>
+          <select id="todoEditPriority" class="srv-input">
+            <option value="high">紧急</option>
+            <option value="normal">普通</option>
+            <option value="low">不急</option>
+          </select>
+        </div>
+        <div class="srv-field">
+          <label class="srv-label">分组：</label>
+          <select id="todoEditGroup" class="srv-input"></select>
+        </div>
+        <div class="srv-field">
+          <label class="srv-label">链接：</label>
+          <input type="url" id="todoEditLink" class="srv-input" placeholder="关联 URL（可选）">
+        </div>
+        <div class="srv-field srv-field-last">
+          <label class="srv-label">备注：</label>
+          <input type="text" id="todoEditNote" class="srv-input" placeholder="简短备注（可选）">
+        </div>
+      </div>
+      <div class="server-modal-footer">
+        <button class="btn btn-secondary" data-action="close-todo-edit-modal">取消</button>
+        <button class="btn btn-primary" data-action="save-todo-edit">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主入口 (Vite + TypeScript) -->
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>
